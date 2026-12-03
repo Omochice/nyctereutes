@@ -20,6 +20,8 @@ var (
 	errSomeBranchesUnread  = errors.New("some projects were exported without their protected branches")
 )
 
+const currentProjectTarget = ":fullpath"
+
 type importCommand struct {
 	inout     *cli.ProcInout
 	runner    glab.Runner
@@ -96,6 +98,14 @@ type unreadResources struct {
 func (c *importCommand) document(
 	ctx context.Context, client *repository.Client, target string,
 ) (data []byte, unread unreadResources) {
+	if target == currentProjectTarget {
+		path, err := client.CurrentProjectPath(ctx)
+		if err != nil {
+			c.reportf("%v\n", err)
+			return nil, unread
+		}
+		target = path
+	}
 	project, ok := splitTarget(target)
 	if !ok {
 		c.reportf("skip %q: not in <owner/project> form\n", target)
