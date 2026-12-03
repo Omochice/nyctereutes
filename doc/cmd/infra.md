@@ -15,6 +15,13 @@ It follows an import, validate, plan, apply cycle so the manifests stay the sing
 - `infra plan` shows the drift between manifests and live GitLab state.
 - `infra apply` applies manifests to live GitLab state after a confirmation prompt.
 
+## Import targets
+
+Each argument of `infra import` is an `<owner/project>` path, or `:fullpath` for the project of the git repository in the current directory.
+`:fullpath` is recognized only as a whole argument, and it can be given alongside paths.
+glab resolves it, so the remote and host it picks are the ones glab uses.
+When it cannot be resolved, the reason is reported on stderr, the other targets are still exported, and the run exits non-zero.
+
 ## The manifest schema
 
 An exported manifest is meant to be hand-edited, so `infra import` heads every document it writes with a `yaml-language-server` modeline naming the JSON Schema this repository publishes. The line is repeated after each `---`, because an editor reads it out of a single document's own leading comments and does not carry it across a separator. An editor that understands the convention validates and completes the document as it is written: it offers the keys a manifest may hold and the values an enum accepts, and reports an unknown key, a wrong type or a missing required field before any command is run.
