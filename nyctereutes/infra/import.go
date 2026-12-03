@@ -14,7 +14,7 @@ import (
 )
 
 var (
-	errImportNeedsTarget   = errors.New("import requires at least one <owner/project>")
+	errImportNeedsTarget   = errors.New("import requires at least one <owner/project> or :fullpath")
 	errSomeImportsFailed   = errors.New("some projects could not be imported")
 	errSomeSchedulesUnread = errors.New("some projects were exported without their pipeline schedules")
 	errSomeBranchesUnread  = errors.New("some projects were exported without their protected branches")
