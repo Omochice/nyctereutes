@@ -98,17 +98,8 @@ type unreadResources struct {
 func (c *importCommand) document(
 	ctx context.Context, client *repository.Client, target string,
 ) (data []byte, unread unreadResources) {
-	if target == currentProjectTarget {
-		path, err := client.CurrentProjectPath(ctx)
-		if err != nil {
-			c.reportf("%v\n", err)
-			return nil, unread
-		}
-		target = path
-	}
-	project, ok := splitTarget(target)
+	project, ok := c.resolve(ctx, client, target)
 	if !ok {
-		c.reportf("skip %q: not in <owner/project> form\n", target)
 		return nil, unread
 	}
 	state, err := client.FetchRepository(ctx, project)
@@ -118,7 +109,7 @@ func (c *importCommand) document(
 		return nil, unread
 	}
 	if state.IsNew {
-		c.reportf("project %s not found on GitLab\n", target)
+		c.reportf("project %s not found on GitLab\n", project.FullPath())
 		return nil, unread
 	}
 	// An exported document describes the whole project, so its schedules are
@@ -141,10 +132,30 @@ func (c *importCommand) document(
 	}
 	data, err = manifest.Marshal(repository.ToManifest(state))
 	if err != nil {
-		c.reportf("marshal %s: %v\n", target, err)
+		c.reportf("marshal %s: %v\n", project.FullPath(), err)
 		return nil, unread
 	}
 	return data, unread
+}
+
+// Finds the project a target names, reporting the reason when it names none.
+func (c *importCommand) resolve(
+	ctx context.Context, client *repository.Client, target string,
+) (project manifest.RepositoryMetadata, ok bool) {
+	path := target
+	if target == currentProjectTarget {
+		current, err := client.CurrentProjectPath(ctx)
+		if err != nil {
+			c.reportf("%v\n", err)
+			return manifest.RepositoryMetadata{}, false
+		}
+		path = current
+	}
+	project, ok = splitTarget(path)
+	if !ok {
+		c.reportf("skip %q: not in <owner/project> form\n", path)
+	}
+	return project, ok
 }
 
 // Writes a diagnostic to stderr, whether it reports a failure or a limit on
