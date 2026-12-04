@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/Omochice/nyctereutes/compare/v0.8.0...v0.9.0) (2026-12-04)
+
+
+### Features
+
+* let infra import name the current repository's project ([#143](https://github.com/Omochice/nyctereutes/issues/143)) ([72eee91](https://github.com/Omochice/nyctereutes/commit/72eee911dfd06b179ef9a89b2c4bc575cd98f987))
+
+
+### Bug Fixes
+
+* **deps:** update module charm.land/bubbletea/v2 to v2.1.2 ([#138](https://github.com/Omochice/nyctereutes/issues/138)) ([f2ccecf](https://github.com/Omochice/nyctereutes/commit/f2ccecf373a4a1556f5ad6e1aa1f4d11f5c8efe4))
+* **deps:** update module charm.land/lipgloss/v2 to v2.1.1 ([#135](https://github.com/Omochice/nyctereutes/issues/135)) ([d2b7bd1](https://github.com/Omochice/nyctereutes/commit/d2b7bd12995d0c521020ee738db6a1a11f7da314))
+
 ## [0.8.0](https://github.com/Omochice/nyctereutes/compare/v0.7.2...v0.8.0) (2026-11-14)
 
 
