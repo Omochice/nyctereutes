@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/Omochice/nyctereutes/compare/v0.9.0...v0.9.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update module charm.land/bubbletea/v2 to v2.3.0 ([#147](https://github.com/Omochice/nyctereutes/issues/147)) ([29d7635](https://github.com/Omochice/nyctereutes/commit/29d7635eeca7eb982ca0c41b008466ab66395f55))
+
 ## [0.9.0](https://github.com/Omochice/nyctereutes/compare/v0.8.0...v0.9.0) (2026-12-04)
 
 
