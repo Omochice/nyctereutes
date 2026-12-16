@@ -152,7 +152,7 @@
             pname = "nyctereutes";
             inherit version;
             src = self;
-            vendorHash = "sha256-uO4vY0WVTDOsMvF7jxsmJQt1WqlNxF8655AU+WO11fI=";
+            vendorHash = "sha256-S+GzR5MC1qKwARmZVTz/opW8Hn4ZQm0heDeXMokCjMc=";
             ldflags = [
               "-X github.com/Omochice/nyctereutes/nyctereutes.version=${version}"
               # The version names the last release, not this tree, so where
