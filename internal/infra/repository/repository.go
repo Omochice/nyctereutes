@@ -188,6 +188,8 @@ type rawProject struct {
 	FeatureFlagsAccessLevel          reported `json:"feature_flags_access_level"`
 	InfrastructureAccessLevel        reported `json:"infrastructure_access_level"`
 	ReleasesAccessLevel              reported `json:"releases_access_level"`
+
+	ContainerExpirationPolicy *liveExpirationPolicy `json:"container_expiration_policy"`
 }
 
 // Unmarshals a `glab api projects/:id` response into a CurrentState. Owner and
@@ -229,6 +231,7 @@ func ToManifest(state *CurrentState) *manifest.Repository {
 			SquashCommitTemplate:                      (*string)(state.SquashCommitTemplate),
 			MergeRequestsTemplate:                     (*string)(state.MergeRequestsTemplate),
 			Features:                                  toFeatures(state),
+			ContainerExpirationPolicy:                 toManifestExpirationPolicy(state.ContainerExpirationPolicy),
 			PipelineSchedules:                         toManifestSchedules(state.PipelineSchedules),
 			ProtectedBranches:                         state.describedBranches(),
 		},

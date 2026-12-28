@@ -1,0 +1,43 @@
+package repository
+
+import "github.com/Omochice/nyctereutes/internal/infra/manifest"
+
+type liveExpirationPolicy struct {
+	Enabled       bool                  `json:"enabled"`
+	Cadence       reported              `json:"cadence"`
+	KeepN         *manifest.PolicyKeepN `json:"keep_n"`
+	OlderThan     *manifest.PolicyAge   `json:"older_than"`
+	NameRegex     *string               `json:"name_regex"`
+	NameRegexKeep reported              `json:"name_regex_keep"`
+}
+
+func toManifestExpirationPolicy(live *liveExpirationPolicy) *manifest.ContainerExpirationPolicy {
+	if live == nil {
+		return nil
+	}
+	if !live.Enabled {
+		return &manifest.ContainerExpirationPolicy{Enabled: new(false)}
+	}
+	return &manifest.ContainerExpirationPolicy{
+		Enabled:       new(true),
+		Cadence:       optional[manifest.PolicyCadence](live.Cadence),
+		KeepN:         new(live.keepN()),
+		OlderThan:     new(live.olderThan()),
+		NameRegex:     live.NameRegex,
+		NameRegexKeep: optional[string](live.NameRegexKeep),
+	}
+}
+
+func (live *liveExpirationPolicy) keepN() manifest.PolicyKeepN {
+	if live.KeepN == nil {
+		return manifest.PolicyKeepNone
+	}
+	return *live.KeepN
+}
+
+func (live *liveExpirationPolicy) olderThan() manifest.PolicyAge {
+	if live.OlderThan == nil {
+		return manifest.PolicyAnyAge
+	}
+	return *live.OlderThan
+}
