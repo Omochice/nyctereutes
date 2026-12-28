@@ -27,6 +27,98 @@
         "admin"
       ]
     },
+    "ContainerExpirationPolicy": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "required": [
+              "name_regex",
+              "keep_n",
+              "older_than"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": false
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "cadence"
+                  ]
+                },
+                {
+                  "required": [
+                    "keep_n"
+                  ]
+                },
+                {
+                  "required": [
+                    "older_than"
+                  ]
+                },
+                {
+                  "required": [
+                    "name_regex"
+                  ]
+                },
+                {
+                  "required": [
+                    "name_regex_keep"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "cadence": {
+          "$ref": "#/$defs/PolicyCadence"
+        },
+        "keep_n": {
+          "$ref": "#/$defs/PolicyKeepN"
+        },
+        "older_than": {
+          "$ref": "#/$defs/PolicyAge"
+        },
+        "name_regex": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name_regex_keep": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "enabled"
+      ]
+    },
     "MergeMethod": {
       "type": "string",
       "enum": [
@@ -59,6 +151,45 @@
         "description",
         "ref",
         "cron"
+      ]
+    },
+    "PolicyAge": {
+      "type": "string",
+      "enum": [
+        "0d",
+        "1d",
+        "3d",
+        "7d",
+        "14d",
+        "30d",
+        "60d",
+        "90d",
+        "180d",
+        "365d",
+        "730d",
+        "1095d"
+      ]
+    },
+    "PolicyCadence": {
+      "type": "string",
+      "enum": [
+        "1d",
+        "7d",
+        "14d",
+        "1month",
+        "3month"
+      ]
+    },
+    "PolicyKeepN": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        5,
+        10,
+        25,
+        50,
+        100
       ]
     },
     "ProtectedBranch": {
@@ -294,6 +425,9 @@
         },
         "features": {
           "$ref": "#/$defs/RepositoryFeatures"
+        },
+        "container_expiration_policy": {
+          "$ref": "#/$defs/ContainerExpirationPolicy"
         },
         "pipeline_schedules": {
           "items": {

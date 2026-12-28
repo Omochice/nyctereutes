@@ -318,10 +318,11 @@ type RepositorySpec struct {
 	OnlyAllowMergeIfAllDiscussionsAreResolved *bool `yaml:"only_allow_merge_if_all_discussions_are_resolved,omitempty"`
 	// Commit message and MR description templates from Settings > Merge
 	// requests; GitLab reports null for an unset template, hence pointers.
-	MergeCommitTemplate   *string             `yaml:"merge_commit_template,omitempty"`
-	SquashCommitTemplate  *string             `yaml:"squash_commit_template,omitempty"`
-	MergeRequestsTemplate *string             `yaml:"merge_requests_template,omitempty"`
-	Features              *RepositoryFeatures `yaml:"features,omitempty"`
+	MergeCommitTemplate       *string                    `yaml:"merge_commit_template,omitempty"`
+	SquashCommitTemplate      *string                    `yaml:"squash_commit_template,omitempty"`
+	MergeRequestsTemplate     *string                    `yaml:"merge_requests_template,omitempty"`
+	Features                  *RepositoryFeatures        `yaml:"features,omitempty"`
+	ContainerExpirationPolicy *ContainerExpirationPolicy `yaml:"container_expiration_policy,omitempty"`
 	// Placed after the project's own settings because a schedule is a child
 	// resource rather than a setting. omitzero, not omitempty, so the three
 	// states stay apart: nil says nothing about the live schedules, an empty
