@@ -91,3 +91,104 @@ func TestInfraImportReportsAnEnabledPolicyWithoutANameRegexAsLeftOut(t *testing.
 		t.Errorf("validate exit = %d, want 0\n%s", exit, stderr)
 	}
 }
+
+func policyManifest(block string) string {
+	return `apiVersion: nyctereutes/v1
+kind: Repository
+metadata:
+  name: proj
+  owner: group
+spec:
+  visibility: private
+` + block
+}
+
+func TestInfraPlanShowsEachContainerExpirationPolicyKeyThatDiffers(t *testing.T) {
+	cases := []struct{ name, live, block, want string }{
+		{"changed keys only", livePolicy, `  container_expiration_policy:
+    enabled: true
+    cadence: 7d
+    keep_n: 0
+    older_than: 0d
+    name_regex: dev-.*
+    name_regex_keep: release-.*
+`, `group/proj
+  ~ container_expiration_policy.keep_n: 10 → 0
+  ~ container_expiration_policy.older_than: 30d → 0d
+  ~ container_expiration_policy.name_regex_keep: v.* → release-.*
+`},
+		{"enabling", disabledLivePolicy, `  container_expiration_policy:
+    enabled: true
+    cadence: 7d
+    keep_n: 10
+    older_than: 90d
+    name_regex: .*
+    name_regex_keep: v.*
+`, `group/proj
+  ~ container_expiration_policy.enabled: false → true
+  ~ container_expiration_policy.cadence: 1d → 7d
+  ~ container_expiration_policy.name_regex_keep: (none) → v.*
+`},
+		{"disabling", livePolicy, `  container_expiration_policy:
+    enabled: false
+`, `group/proj
+  ~ container_expiration_policy.enabled: true → false
+`},
+		{"every declared key against an unreported policy", "null", `  container_expiration_policy:
+    enabled: true
+    keep_n: 0
+    older_than: 0d
+    name_regex: .*
+`, `group/proj
+  ~ container_expiration_policy.enabled: false → true
+  ~ container_expiration_policy.keep_n: (none) → 0
+  ~ container_expiration_policy.older_than: (none) → 0d
+  ~ container_expiration_policy.name_regex: (none) → .*
+`},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			path := writeManifest(t, t.TempDir(), "a.yaml", policyManifest(testCase.block))
+			exit, stdout, stderr := runWithRunner(projectWithPolicy(testCase.live), "infra", "plan", path)
+			if exit != 0 {
+				t.Fatalf("exit = %d, want 0\n%s", exit, stderr)
+			}
+			if stdout != testCase.want {
+				t.Errorf("stdout =\n%s\nwant\n%s", stdout, testCase.want)
+			}
+		})
+	}
+}
+
+func TestInfraPlanFindsNoContainerExpirationPolicyDrift(t *testing.T) {
+	cases := []struct{ name, live, block string }{
+		{"omitted block", livePolicy, ""},
+		{"omitted cadence and name_regex_keep", livePolicy, `  container_expiration_policy:
+    enabled: true
+    keep_n: 10
+    older_than: 30d
+    name_regex: dev-.*
+`},
+		{"zero limits against null", unlimitedLivePolicy, `  container_expiration_policy:
+    enabled: true
+    keep_n: 0
+    older_than: 0d
+    name_regex: .*
+`},
+		{"disabled against leftover values", disabledLivePolicy, `  container_expiration_policy:
+    enabled: false
+`},
+		{"disabled against an unreported policy", "null", `  container_expiration_policy:
+    enabled: false
+`},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			path := writeManifest(t, t.TempDir(), "a.yaml", policyManifest(testCase.block))
+			_, stdout, stderr := runWithRunner(projectWithPolicy(testCase.live), "infra", "plan", path)
+			if stdout != "No changes.\n" {
+				t.Errorf("stdout = %q, want no changes\n%s", stdout, stderr)
+			}
+		})
+	}
+}
