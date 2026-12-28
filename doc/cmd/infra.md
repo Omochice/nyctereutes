@@ -1,5 +1,5 @@
 ---
-description: Manage GitLab project settings declaratively through YAML manifests, following an import, validate, plan, apply cycle. Read this before answering questions about the infra command, the manifest schema, the pipeline schedules or protected branches it manages, or a plan that reports drift nobody expected.
+description: Manage GitLab project settings declaratively through YAML manifests, following an import, validate, plan, apply cycle. Read this before answering questions about the infra command, the manifest schema, the pipeline schedules, protected branches or container image cleanup policy it manages, or a plan that reports drift nobody expected.
 ---
 
 # infra
@@ -52,6 +52,35 @@ The lookup has three limits.
 The topics API is one GitLab marks as Beta.
 It also answers for the organization the request resolves to, which the project read does not name, so on an instance with more than one organization a project outside that organization is checked against the wrong topics.
 It reads the first hundred topics a search for the name answers, closest first, so a topic listed past them counts as not held and its update is planned as written.
+
+## Container image cleanup
+
+`container_expiration_policy` is GitLab's cleanup policy, which deletes the tags of a project's container images on a schedule.
+`infra import`, `infra validate` and `infra plan` cover it, while `infra apply` reports a planned policy change as unsupported and leaves GitLab as it is.
+
+`enabled` is required, and it decides what else the block may hold.
+A disabled policy deletes nothing, so `enabled: false` stands alone and any other key beside it is refused.
+
+```yaml
+container_expiration_policy:
+  enabled: true
+  cadence: 7d
+  keep_n: 10
+  older_than: 30d
+  name_regex: .*
+  name_regex_keep: v.*
+```
+
+An enabled policy deletes a tag only when `name_regex` matches it, `name_regex_keep` does not, it is not among the newest `keep_n`, and it is older than `older_than`.
+GitLab never deletes `latest` or a protected tag.
+
+`keep_n: 0` keeps no tag for being new, and `older_than: 0d` lets a tag of any age go.
+GitLab holds null for both, and null there means the limit protects nothing rather than that everything is kept.
+With both written, every tag `name_regex` matches is deleted apart from those `name_regex_keep` names and the two kinds GitLab never deletes.
+An enabled policy therefore has to state `name_regex`, `keep_n` and `older_than`, so a forgotten limit is an error instead of a deletion.
+
+Leaving out `cadence` or `name_regex_keep` leaves the live value alone, and leaving out the whole block leaves the policy alone.
+A policy already enabled in GitLab keeps deleting tags in that case; `enabled: false` is what stops it.
 
 ## Pipeline schedules
 

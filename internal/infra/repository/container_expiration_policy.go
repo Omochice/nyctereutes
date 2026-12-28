@@ -7,7 +7,7 @@ type liveExpirationPolicy struct {
 	Cadence       reported              `json:"cadence"`
 	KeepN         *manifest.PolicyKeepN `json:"keep_n"`
 	OlderThan     *manifest.PolicyAge   `json:"older_than"`
-	NameRegex     *string               `json:"name_regex"`
+	NameRegex     reported              `json:"name_regex"`
 	NameRegexKeep reported              `json:"name_regex_keep"`
 }
 
@@ -23,7 +23,7 @@ func toManifestExpirationPolicy(live *liveExpirationPolicy) *manifest.ContainerE
 		Cadence:       optional[manifest.PolicyCadence](live.Cadence),
 		KeepN:         new(live.keepN()),
 		OlderThan:     new(live.olderThan()),
-		NameRegex:     live.NameRegex,
+		NameRegex:     optional[string](live.NameRegex),
 		NameRegexKeep: optional[string](live.NameRegexKeep),
 	}
 }

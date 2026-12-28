@@ -58,7 +58,8 @@ type Change struct {
 	// would make both the plan line and the write assert for it.
 	Schedule *ScheduleChange
 	// The protected branch a [fieldProtectedBranches] change acts on, typed for the same reason.
-	ProtectedBranch *ProtectedBranchChange
+	ProtectedBranch  *ProtectedBranchChange
+	ExpirationPolicy *ExpirationPolicyChange
 }
 
 // One line of a [Change] as a plan prints it.
@@ -102,6 +103,9 @@ func (c Change) Lines() []Line {
 	}
 	if c.ProtectedBranch != nil {
 		return c.ProtectedBranch.lines(c.Type)
+	}
+	if c.ExpirationPolicy != nil {
+		return c.ExpirationPolicy.lines()
 	}
 	switch c.Type {
 	case ChangeCreate:
@@ -194,6 +198,8 @@ func Diff(desired *manifest.Repository, current *CurrentState) []Change {
 	if spec.Features != nil {
 		diffFeatures(&changes, name, spec.Features, current)
 	}
+	changes = append(changes,
+		diffExpirationPolicy(name, spec.ContainerExpirationPolicy, current.ContainerExpirationPolicy)...)
 	// A nil declared list manages no schedule, the way a nil topics list does. A
 	// nil live list was not read, and a plan says nothing about what it has not
 	// seen; the command that made the read is what reports why.

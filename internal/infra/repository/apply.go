@@ -52,13 +52,15 @@ var errUnexpectedValueType = errors.New("change value has unexpected type")
 // only updates, so a create is reported rather than performed.
 var errCreateUnsupported = errors.New("creating a project is not supported yet")
 
+var errExpirationPolicyUnsupported = errors.New("applying container_expiration_policy is not supported yet")
+
 // Translates one change into its glab call. A create is reported unsupported;
 // archived is toggled through its own endpoint; every other field is a scalar
 // PUT.
 func (a *Applier) applyChange(ctx context.Context, change Change) error {
 	// Taken first: a child resource is created through its own endpoint while a project cannot be created at all.
 	// The scalar PUT below would send a child resource's attributes to the project.
-	if write := a.childResourceWriter(change.Field); write != nil {
+	if write := a.typedChangeWriter(change.Field); write != nil {
 		return write(ctx, change)
 	}
 	if change.Type == ChangeCreate {
@@ -88,15 +90,21 @@ func (a *Applier) applyChange(ctx context.Context, change Change) error {
 	}
 }
 
-func (a *Applier) childResourceWriter(field string) func(context.Context, Change) error {
+func (a *Applier) typedChangeWriter(field string) func(context.Context, Change) error {
 	switch field {
 	case fieldPipelineSchedules:
 		return a.applySchedule
 	case fieldProtectedBranches:
 		return a.applyProtectedBranch
+	case fieldContainerExpirationPolicy:
+		return a.applyExpirationPolicy
 	default:
 		return nil
 	}
+}
+
+func (*Applier) applyExpirationPolicy(_ context.Context, change Change) error {
+	return fmt.Errorf("%w: %s", errExpirationPolicyUnsupported, change.Name)
 }
 
 const (

@@ -1,6 +1,8 @@
 package infra_test
 
 import (
+	"context"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -191,4 +193,23 @@ func TestInfraPlanFindsNoContainerExpirationPolicyDrift(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestInfraApplyRefusesAContainerExpirationPolicyChange(t *testing.T) {
+	path := writeManifest(t, t.TempDir(), "a.yaml",
+		policyManifest("  container_expiration_policy:\n    enabled: false\n"))
+	runner := &readOnlyWriter{projectWithPolicy(livePolicy)}
+	exit, _, stderr := runWithRunner(runner, "infra", "apply", "--auto-approve", path)
+	if exit != 1 {
+		t.Errorf("exit = %d, want 1", exit)
+	}
+	if !strings.Contains(stderr, "container_expiration_policy is not supported yet") {
+		t.Errorf("stderr = %q, want the refusal", stderr)
+	}
+}
+
+type readOnlyWriter struct{ *fakeInfraGlab }
+
+func (*readOnlyWriter) RunWithStdin(_ context.Context, _ []byte, args ...string) ([]byte, error) {
+	return nil, fmt.Errorf("%w: %v", errUnexpectedGlab, args)
 }
