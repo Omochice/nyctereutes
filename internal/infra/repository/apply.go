@@ -52,8 +52,6 @@ var errUnexpectedValueType = errors.New("change value has unexpected type")
 // only updates, so a create is reported rather than performed.
 var errCreateUnsupported = errors.New("creating a project is not supported yet")
 
-var errExpirationPolicyUnsupported = errors.New("applying container_expiration_policy is not supported yet")
-
 // Translates one change into its glab call. A create is reported unsupported;
 // archived is toggled through its own endpoint; every other field is a scalar
 // PUT.
@@ -103,8 +101,10 @@ func (a *Applier) typedChangeWriter(field string) func(context.Context, Change) 
 	}
 }
 
-func (*Applier) applyExpirationPolicy(_ context.Context, change Change) error {
-	return fmt.Errorf("%w: %s", errExpirationPolicyUnsupported, change.Name)
+func (a *Applier) applyExpirationPolicy(ctx context.Context, change Change) error {
+	return a.putJSON(ctx, change.Name, fieldContainerExpirationPolicy, map[string]any{
+		"container_expiration_policy_attributes": change.ExpirationPolicy.body(),
+	})
 }
 
 const (

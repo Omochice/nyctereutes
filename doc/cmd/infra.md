@@ -56,7 +56,7 @@ It reads the first hundred topics a search for the name answers, closest first, 
 ## Container image cleanup
 
 `container_expiration_policy` is GitLab's cleanup policy, which deletes the tags of a project's container images on a schedule.
-`infra import`, `infra validate` and `infra plan` cover it, while `infra apply` reports a planned policy change as unsupported and leaves GitLab as it is.
+`infra apply` sends every policy key that differs in one request, so GitLab takes all of them or none.
 
 `enabled` is required, and it decides what else the block may hold.
 A disabled policy deletes nothing, so `enabled: false` stands alone and any other key beside it is refused.

@@ -78,3 +78,16 @@ func (p *ExpirationPolicyChange) lines() []Line {
 	}
 	return lines
 }
+
+func (p *ExpirationPolicyChange) body() map[string]any {
+	body := make(map[string]any, len(p.attributes))
+	for _, attribute := range p.attributes {
+		switch attribute.next {
+		case manifest.PolicyKeepNone, manifest.PolicyAnyAge:
+			body[attribute.key] = nil
+		default:
+			body[attribute.key] = attribute.next
+		}
+	}
+	return body
+}
