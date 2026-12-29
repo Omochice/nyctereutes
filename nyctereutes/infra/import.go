@@ -18,6 +18,7 @@ var (
 	errSomeImportsFailed   = errors.New("some projects could not be imported")
 	errSomeSchedulesUnread = errors.New("some projects were exported without their pipeline schedules")
 	errSomeBranchesUnread  = errors.New("some projects were exported without their protected branches")
+	errSomePoliciesLeftOut = errors.New("some projects were exported without their container expiration policy")
 )
 
 const currentProjectTarget = ":fullpath"
@@ -42,7 +43,7 @@ func (c *importCommand) Execute(args []string) error {
 	ctx := context.Background()
 	client := repository.NewClient(c.runner)
 
-	emitted, undescribedSchedules, undescribedBranches := 0, 0, 0
+	emitted, undescribedSchedules, undescribedBranches, undescribedPolicies := 0, 0, 0, 0
 	for _, target := range args {
 		data, unread := c.document(ctx, client, target)
 		if unread.schedules {
@@ -50,6 +51,9 @@ func (c *importCommand) Execute(args []string) error {
 		}
 		if unread.protectedBranches {
 			undescribedBranches++
+		}
+		if unread.expirationPolicy {
+			undescribedPolicies++
 		}
 		if data == nil {
 			continue
@@ -74,6 +78,7 @@ func (c *importCommand) Execute(args []string) error {
 		// wrong with it.
 		shortfall(errSomeSchedulesUnread, undescribedSchedules, len(args)),
 		shortfall(errSomeBranchesUnread, undescribedBranches, len(args)),
+		shortfall(errSomePoliciesLeftOut, undescribedPolicies, len(args)),
 	)
 }
 
@@ -90,6 +95,7 @@ func shortfall(reason error, count, total int) error {
 type unreadResources struct {
 	schedules         bool
 	protectedBranches bool
+	expirationPolicy  bool
 }
 
 // Builds one target's manifest document, or nil when it cannot be described.
@@ -130,6 +136,11 @@ func (c *importCommand) document(
 		unread.protectedBranches = true
 	} else {
 		state.ProtectedBranches = branches
+	}
+	if state.ExpirationPolicyLacksNameRegex() {
+		c.reportf("container_expiration_policy of %s is enabled without a name_regex, which no manifest can declare\n",
+			project.FullPath())
+		unread.expirationPolicy = true
 	}
 	data, err = manifest.Marshal(repository.ToManifest(state))
 	if err != nil {

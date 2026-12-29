@@ -12,7 +12,7 @@ type liveExpirationPolicy struct {
 }
 
 func toManifestExpirationPolicy(live *liveExpirationPolicy) *manifest.ContainerExpirationPolicy {
-	if live == nil {
+	if live == nil || live.lacksNameRegex() {
 		return nil
 	}
 	if !live.Enabled {
@@ -26,6 +26,15 @@ func toManifestExpirationPolicy(live *liveExpirationPolicy) *manifest.ContainerE
 		NameRegex:     optional[string](live.NameRegex),
 		NameRegexKeep: optional[string](live.NameRegexKeep),
 	}
+}
+
+// Reports whether the live policy is one no valid manifest can declare, which [ToManifest] leaves out.
+func (state *CurrentState) ExpirationPolicyLacksNameRegex() bool {
+	return state.ContainerExpirationPolicy != nil && state.ContainerExpirationPolicy.lacksNameRegex()
+}
+
+func (live *liveExpirationPolicy) lacksNameRegex() bool {
+	return live.Enabled && live.NameRegex == ""
 }
 
 func (live *liveExpirationPolicy) keepN() manifest.PolicyKeepN {
