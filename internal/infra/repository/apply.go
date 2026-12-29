@@ -250,9 +250,13 @@ func (a *Applier) applyTopics(ctx context.Context, project string, topics []stri
 	if topics == nil {
 		topics = []string{}
 	}
-	body, err := json.Marshal(map[string]any{fieldTopics: topics})
+	return a.putJSON(ctx, project, fieldTopics, map[string]any{fieldTopics: topics})
+}
+
+func (a *Applier) putJSON(ctx context.Context, project, planField string, settings map[string]any) error {
+	body, err := json.Marshal(settings)
 	if err != nil {
-		return fmt.Errorf("marshal topics: %w", err)
+		return fmt.Errorf("marshal %s: %w", planField, err)
 	}
 	_, err = a.writer.RunWithStdin(
 		ctx, body,
@@ -261,5 +265,5 @@ func (a *Applier) applyTopics(ctx context.Context, project string, topics []stri
 		"--header", "Content-Type: application/json",
 		"--input", "-",
 	)
-	return wrapWrite(err, project, fieldTopics)
+	return wrapWrite(err, project, planField)
 }
