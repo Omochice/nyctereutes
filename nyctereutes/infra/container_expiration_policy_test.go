@@ -2,7 +2,6 @@ package infra_test
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"testing"
 )
@@ -195,21 +194,84 @@ func TestInfraPlanFindsNoContainerExpirationPolicyDrift(t *testing.T) {
 	}
 }
 
-func TestInfraApplyRefusesAContainerExpirationPolicyChange(t *testing.T) {
-	path := writeManifest(t, t.TempDir(), "a.yaml",
-		policyManifest("  container_expiration_policy:\n    enabled: false\n"))
-	runner := &readOnlyWriter{projectWithPolicy(livePolicy)}
-	exit, _, stderr := runWithRunner(runner, "infra", "apply", "--auto-approve", path)
-	if exit != 1 {
-		t.Errorf("exit = %d, want 1", exit)
-	}
-	if !strings.Contains(stderr, "container_expiration_policy is not supported yet") {
-		t.Errorf("stderr = %q, want the refusal", stderr)
+func projectToWrite(live string) *fakeApplyGlab {
+	return &fakeApplyGlab{
+		projects: projectWithPolicy(live).projects,
+		branches: map[string]string{},
 	}
 }
 
-type readOnlyWriter struct{ *fakeInfraGlab }
+func TestInfraApplyWritesTheChangedContainerExpirationPolicyKeysTogether(t *testing.T) {
+	cases := []struct{ name, live, block, want string }{
+		{"dropped limits as null", livePolicy, `  container_expiration_policy:
+    enabled: true
+    keep_n: 0
+    older_than: 0d
+    name_regex: dev-.*
+    name_regex_keep: ""
+`, `{"keep_n":null,"name_regex_keep":"","older_than":null}`},
+		{"enabling", disabledLivePolicy, `  container_expiration_policy:
+    enabled: true
+    cadence: 7d
+    keep_n: 25
+    older_than: 14d
+    name_regex: dev-.*
+    name_regex_keep: v.*
+`, `{"cadence":"7d","enabled":true,"keep_n":25,"name_regex":"dev-.*","name_regex_keep":"v.*","older_than":"14d"}`},
+		{"disabling", livePolicy, `  container_expiration_policy:
+    enabled: false
+`, `{"enabled":false}`},
+		{"no limits on an unreported policy", "null", `  container_expiration_policy:
+    enabled: true
+    keep_n: 0
+    older_than: 0d
+    name_regex: .*
+`, `{"enabled":true,"keep_n":null,"name_regex":".*","older_than":null}`},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			path := writeManifest(t, t.TempDir(), "a.yaml", policyManifest(testCase.block))
+			runner := projectToWrite(testCase.live)
+			exit, _, stderr := runInfraApply("", runner, "infra", "apply", "--auto-approve", path)
+			if exit != 0 {
+				t.Fatalf("exit = %d, want 0\n%s", exit, stderr)
+			}
+			wantCall := "api projects/group%2Fproj --method PUT --header Content-Type: application/json --input -"
+			if len(runner.writes) != 1 || runner.writes[0] != wantCall {
+				t.Fatalf("writes = %q, want only %q", runner.writes, wantCall)
+			}
+			wantBody := `{"container_expiration_policy_attributes":` + testCase.want + `}`
+			if runner.writeBody[0] != wantBody {
+				t.Errorf("body = %s, want %s", runner.writeBody[0], wantBody)
+			}
+		})
+	}
+}
 
-func (*readOnlyWriter) RunWithStdin(_ context.Context, _ []byte, args ...string) ([]byte, error) {
-	return nil, fmt.Errorf("%w: %v", errUnexpectedGlab, args)
+func TestInfraApplyContinuesPastAFailedContainerExpirationPolicyWrite(t *testing.T) {
+	path := writeManifest(t, t.TempDir(), "a.yaml", policyManifest(`  container_expiration_policy:
+    enabled: false
+  protected_branches:
+    - name: main
+`))
+	runner := &policyRejectingWriter{projectToWrite(livePolicy)}
+	exit, _, stderr := runInfraApply("", runner, "infra", "apply", "--auto-approve", path)
+	if exit != 1 {
+		t.Errorf("exit = %d, want 1", exit)
+	}
+	if want := "apply container_expiration_policy on group/proj"; !strings.Contains(stderr, want) {
+		t.Errorf("stderr = %q, want %q", stderr, want)
+	}
+	if len(runner.writes) != 1 || !strings.Contains(runner.writes[0], "protected_branches") {
+		t.Errorf("writes = %q, want the protected branch still created", runner.writes)
+	}
+}
+
+type policyRejectingWriter struct{ *fakeApplyGlab }
+
+func (w *policyRejectingWriter) RunWithStdin(ctx context.Context, body []byte, args ...string) ([]byte, error) {
+	if strings.Contains(string(body), "container_expiration_policy") {
+		return nil, errFetch500
+	}
+	return w.fakeApplyGlab.RunWithStdin(ctx, body, args...)
 }
