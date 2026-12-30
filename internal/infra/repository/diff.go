@@ -38,6 +38,7 @@ const (
 	fieldResolveOutdatedDiffDiscussions  = "resolve_outdated_diff_discussions"
 	fieldPrintingMergeRequestLinkEnabled = "printing_merge_request_link_enabled"
 	fieldRemoveSourceBranchAfterMerge    = "remove_source_branch_after_merge"
+	fieldSquashOption                    = "squash_option"
 
 	fieldOnlyAllowMergeIfPipelineSucceeds          = "only_allow_merge_if_pipeline_succeeds"
 	fieldAllowMergeOnSkippedPipeline               = "allow_merge_on_skipped_pipeline"
@@ -214,6 +215,7 @@ func diffMergeSettings(changes *[]Change, name string, spec *manifest.Repository
 		spec.PrintingMergeRequestLinkEnabled, boolValue(current.PrintingMergeRequestLinkEnabled))
 	appendChanged(changes, name, fieldRemoveSourceBranchAfterMerge,
 		spec.RemoveSourceBranchAfterMerge, boolValue(current.RemoveSourceBranchAfterMerge))
+	appendChanged(changes, name, fieldSquashOption, spec.SquashOption, manifest.SquashOption(current.SquashOption))
 	appendChanged(changes, name, fieldOnlyAllowMergeIfPipelineSucceeds,
 		spec.OnlyAllowMergeIfPipelineSucceeds, boolValue(current.OnlyAllowMergeIfPipelineSucceeds))
 	appendChanged(changes, name, fieldAllowMergeOnSkippedPipeline,

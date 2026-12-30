@@ -153,7 +153,8 @@ type rawProject struct {
 	// Empty when the repository has no commits yet: GitLab reports null.
 	DefaultBranch reported `json:"default_branch"`
 	// GitLab always reports a merge_method: "merge", "rebase_merge" or "ff".
-	MergeMethod reported `json:"merge_method"`
+	MergeMethod  reported `json:"merge_method"`
+	SquashOption reported `json:"squash_option"`
 	// Pointer booleans and templates keep "not reported" (JSON absence or
 	// null) apart from an intentional false or empty string.
 	Archived                        *bool `json:"archived"`
@@ -230,6 +231,7 @@ func ToManifest(state *CurrentState) *manifest.Repository {
 			ResolveOutdatedDiffDiscussions:   state.ResolveOutdatedDiffDiscussions,
 			PrintingMergeRequestLinkEnabled:  state.PrintingMergeRequestLinkEnabled,
 			RemoveSourceBranchAfterMerge:     state.RemoveSourceBranchAfterMerge,
+			SquashOption:                     optional[manifest.SquashOption](state.SquashOption),
 			OnlyAllowMergeIfPipelineSucceeds: state.OnlyAllowMergeIfPipelineSucceeds,
 			AllowMergeOnSkippedPipeline:      state.AllowMergeOnSkippedPipeline,
 			OnlyAllowMergeIfAllDiscussionsAreResolved: state.OnlyAllowMergeIfAllDiscussionsAreResolved,

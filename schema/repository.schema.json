@@ -414,6 +414,9 @@
         "remove_source_branch_after_merge": {
           "type": "boolean"
         },
+        "squash_option": {
+          "$ref": "#/$defs/SquashOption"
+        },
         "only_allow_merge_if_pipeline_succeeds": {
           "type": "boolean"
         },
@@ -458,6 +461,15 @@
           "merge_method"
         ]
       }
+    },
+    "SquashOption": {
+      "type": "string",
+      "enum": [
+        "never",
+        "always",
+        "default_on",
+        "default_off"
+      ]
     },
     "Visibility": {
       "type": "string",
