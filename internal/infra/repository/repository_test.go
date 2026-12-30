@@ -461,11 +461,14 @@ func exportSpec(t *testing.T, projectJSON string) (string, map[string]any) {
 }
 
 // Each commit/description template must round-trip to its own spec key: one
-// template per case, so a swapped mapping between the three cannot pass. The
+// template per case, so a swapped mapping between them cannot pass. The
 // non-selected templates are explicit null — GitLab's wire format for an
 // unset template — which must be omitted rather than exported as empty.
 func TestFetchRepositoryMapsMergeTemplates(t *testing.T) {
-	templates := []string{"merge_commit_template", "squash_commit_template", "merge_requests_template"}
+	templates := []string{
+		"suggestion_commit_message", "merge_commit_template", "squash_commit_template",
+		"mr_default_title_template", "merge_requests_template",
+	}
 	for _, field := range templates {
 		t.Run(field, func(t *testing.T) {
 			attrs := make([]string, 0, 1+len(templates))
@@ -516,7 +519,10 @@ func TestFetchRepositoryPreservesMultilineTemplate(t *testing.T) {
 // and would hide the CR. One field per case so a field skipped by the
 // normalization cannot pass.
 func TestFetchRepositoryNormalizesCRLFToLF(t *testing.T) {
-	fields := []string{"description", "merge_commit_template", "squash_commit_template", "merge_requests_template"}
+	fields := []string{
+		"description", "suggestion_commit_message", "merge_commit_template", "squash_commit_template",
+		"merge_requests_template",
+	}
 	for _, field := range fields {
 		t.Run(field, func(t *testing.T) {
 			out, spec := exportSpec(t, fmt.Sprintf(`{"visibility":"private","%s":"a\r\nb\rc"}`, field))

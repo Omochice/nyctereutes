@@ -207,6 +207,39 @@ func TestParseAllowsAutomaticRebaseWhereItTakesEffect(t *testing.T) {
 	}
 }
 
+func TestParseRejectsALineBreakInTheDefaultTitleTemplate(t *testing.T) {
+	cases := []struct{ name, value string }{
+		{"two_lines", `"a\nb"`},
+		{"carriage_return", `"a\rb"`},
+		{"trailing_line_break_of_a_literal_block", "|\n    %{source_branch}"},
+	}
+	for _, attr := range cases {
+		t.Run(attr.name, func(t *testing.T) {
+			_, errs := Parse([]byte(validDoc + "  mr_default_title_template: " + attr.value + "\n"))
+			if len(errs) != 1 {
+				t.Fatalf("errs = %v, want exactly one error", errs)
+			}
+			if !errors.Is(errs[0], errInvalidValue) {
+				t.Errorf("error %q is not an invalid-value error", errs[0])
+			}
+			if !strings.Contains(errs[0].Error(), "spec.mr_default_title_template") {
+				t.Errorf("error %q does not name the field", errs[0])
+			}
+		})
+	}
+}
+
+func TestParseAllowsASingleLineDefaultTitleTemplate(t *testing.T) {
+	for _, value := range []string{`""`, `"%{source_branch}"`, "|-\n    %{source_branch}"} {
+		t.Run(value, func(t *testing.T) {
+			doc := validDoc + "  mr_default_title_template: " + value + "\n"
+			if _, errs := Parse([]byte(doc)); len(errs) > 0 {
+				t.Fatalf("errs = %v, want the manifest to validate", errs)
+			}
+		})
+	}
+}
+
 // A hand-written manifest may omit spec fields entirely; only metadata is
 // required.
 func TestParseAllowsMinimalSpec(t *testing.T) {

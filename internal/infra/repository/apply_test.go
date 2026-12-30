@@ -334,6 +334,11 @@ func TestApplyPutsIdentityAndBoolFields(t *testing.T) {
 		{"merge_method", fieldMergeMethod, manifest.MergeMethod("ff"), "-f merge_method=ff"},
 		{"squash_option", fieldSquashOption, manifest.SquashOption("always"), "-f squash_option=always"},
 		{"merge_commit_template", fieldMergeCommitTemplate, "%{title}", "-f merge_commit_template=%{title}"},
+		{
+			"suggestion_commit_message", fieldSuggestionCommitMessage, "Apply %{files_count}",
+			"-f suggestion_commit_message=Apply %{files_count}",
+		},
+		{"mr_default_title_template", fieldMRDefaultTitleTemplate, "", "-f mr_default_title_template="},
 		{"request_access_enabled", fieldRequestAccessEnabled, true, "-f request_access_enabled=true"},
 		{"enforce_auth_checks", fieldEnforceAuthChecksOnUploads, false, "-f enforce_auth_checks_on_uploads=false"},
 		{"automatic_rebase_enabled", fieldAutomaticRebaseEnabled, true, "-f automatic_rebase_enabled=true"},

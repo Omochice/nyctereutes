@@ -347,6 +347,16 @@ func TestDiffReportsTemplateChanges(t *testing.T) {
 		state rawProject
 	}{
 		{
+			name:  "suggestion_commit_message",
+			spec:  manifest.RepositorySpec{SuggestionCommitMessage: &want},
+			state: rawProject{SuggestionCommitMessage: &live},
+		},
+		{
+			name:  "mr_default_title_template",
+			spec:  manifest.RepositorySpec{MRDefaultTitleTemplate: &want},
+			state: rawProject{MRDefaultTitleTemplate: &live},
+		},
+		{
 			name:  "merge_commit_template",
 			spec:  manifest.RepositorySpec{MergeCommitTemplate: &want},
 			state: rawProject{MergeCommitTemplate: &live},
