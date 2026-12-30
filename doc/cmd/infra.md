@@ -21,6 +21,7 @@ Each exported document names its JSON Schema, so an editor that reads the `yaml-
 - A setting left out, or set to null, leaves the live setting alone.
 - `topics`, `pipeline_schedules` and `protected_branches` each declare a complete set, so an entry missing from the list is removed and an empty list removes them all.
 - An attribute left out of a schedule or a protected branch takes its default, except `unprotect_access_level`, which keeps its live value.
+- An empty string for a commit message or title template restores GitLab's own default.
 
 ## Topics
 
