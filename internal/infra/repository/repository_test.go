@@ -578,6 +578,8 @@ func TestFetchRepositoryOmitsBooleansWhenAbsent(t *testing.T) {
 	for _, key := range []string{
 		"request_access_enabled", "enforce_auth_checks_on_uploads", "archived",
 		"automatic_rebase_enabled",
+		"resolve_outdated_diff_discussions", "printing_merge_request_link_enabled",
+		"remove_source_branch_after_merge",
 		"only_allow_merge_if_pipeline_succeeds", "allow_merge_on_skipped_pipeline",
 		"only_allow_merge_if_all_discussions_are_resolved",
 	} {
