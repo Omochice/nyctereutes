@@ -156,10 +156,13 @@ type rawProject struct {
 	MergeMethod reported `json:"merge_method"`
 	// Pointer booleans and templates keep "not reported" (JSON absence or
 	// null) apart from an intentional false or empty string.
-	Archived                   *bool `json:"archived"`
-	RequestAccessEnabled       *bool `json:"request_access_enabled"`
-	EnforceAuthChecksOnUploads *bool `json:"enforce_auth_checks_on_uploads"`
-	AutomaticRebaseEnabled     *bool `json:"automatic_rebase_enabled"`
+	Archived                        *bool `json:"archived"`
+	RequestAccessEnabled            *bool `json:"request_access_enabled"`
+	EnforceAuthChecksOnUploads      *bool `json:"enforce_auth_checks_on_uploads"`
+	AutomaticRebaseEnabled          *bool `json:"automatic_rebase_enabled"`
+	ResolveOutdatedDiffDiscussions  *bool `json:"resolve_outdated_diff_discussions"`
+	PrintingMergeRequestLinkEnabled *bool `json:"printing_merge_request_link_enabled"`
+	RemoveSourceBranchAfterMerge    *bool `json:"remove_source_branch_after_merge"`
 	// Merge checks; the gates on a green pipeline and on resolved threads.
 	OnlyAllowMergeIfPipelineSucceeds          *bool     `json:"only_allow_merge_if_pipeline_succeeds"`
 	AllowMergeOnSkippedPipeline               *bool     `json:"allow_merge_on_skipped_pipeline"`
@@ -224,6 +227,9 @@ func ToManifest(state *CurrentState) *manifest.Repository {
 			DefaultBranch:                    optional[string](state.DefaultBranch),
 			MergeMethod:                      optional[manifest.MergeMethod](state.MergeMethod),
 			AutomaticRebaseEnabled:           exportedAutomaticRebase(state),
+			ResolveOutdatedDiffDiscussions:   state.ResolveOutdatedDiffDiscussions,
+			PrintingMergeRequestLinkEnabled:  state.PrintingMergeRequestLinkEnabled,
+			RemoveSourceBranchAfterMerge:     state.RemoveSourceBranchAfterMerge,
 			OnlyAllowMergeIfPipelineSucceeds: state.OnlyAllowMergeIfPipelineSucceeds,
 			AllowMergeOnSkippedPipeline:      state.AllowMergeOnSkippedPipeline,
 			OnlyAllowMergeIfAllDiscussionsAreResolved: state.OnlyAllowMergeIfAllDiscussionsAreResolved,

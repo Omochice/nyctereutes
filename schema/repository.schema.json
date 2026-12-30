@@ -405,6 +405,15 @@
         "automatic_rebase_enabled": {
           "type": "boolean"
         },
+        "resolve_outdated_diff_discussions": {
+          "type": "boolean"
+        },
+        "printing_merge_request_link_enabled": {
+          "type": "boolean"
+        },
+        "remove_source_branch_after_merge": {
+          "type": "boolean"
+        },
         "only_allow_merge_if_pipeline_succeeds": {
           "type": "boolean"
         },

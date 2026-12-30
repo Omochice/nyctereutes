@@ -35,6 +35,10 @@ const (
 	fieldMergeMethod                = "merge_method"
 	fieldAutomaticRebaseEnabled     = "automatic_rebase_enabled"
 
+	fieldResolveOutdatedDiffDiscussions  = "resolve_outdated_diff_discussions"
+	fieldPrintingMergeRequestLinkEnabled = "printing_merge_request_link_enabled"
+	fieldRemoveSourceBranchAfterMerge    = "remove_source_branch_after_merge"
+
 	fieldOnlyAllowMergeIfPipelineSucceeds          = "only_allow_merge_if_pipeline_succeeds"
 	fieldAllowMergeOnSkippedPipeline               = "allow_merge_on_skipped_pipeline"
 	fieldOnlyAllowMergeIfAllDiscussionsAreResolved = "only_allow_merge_if_all_discussions_are_resolved"
@@ -204,6 +208,12 @@ func diffMergeSettings(changes *[]Change, name string, spec *manifest.Repository
 	appendChanged(changes, name, fieldMergeMethod, spec.MergeMethod, manifest.MergeMethod(current.MergeMethod))
 	appendChanged(changes, name, fieldAutomaticRebaseEnabled,
 		spec.AutomaticRebaseEnabled, boolValue(current.AutomaticRebaseEnabled))
+	appendChanged(changes, name, fieldResolveOutdatedDiffDiscussions,
+		spec.ResolveOutdatedDiffDiscussions, boolValue(current.ResolveOutdatedDiffDiscussions))
+	appendChanged(changes, name, fieldPrintingMergeRequestLinkEnabled,
+		spec.PrintingMergeRequestLinkEnabled, boolValue(current.PrintingMergeRequestLinkEnabled))
+	appendChanged(changes, name, fieldRemoveSourceBranchAfterMerge,
+		spec.RemoveSourceBranchAfterMerge, boolValue(current.RemoveSourceBranchAfterMerge))
 	appendChanged(changes, name, fieldOnlyAllowMergeIfPipelineSucceeds,
 		spec.OnlyAllowMergeIfPipelineSucceeds, boolValue(current.OnlyAllowMergeIfPipelineSucceeds))
 	appendChanged(changes, name, fieldAllowMergeOnSkippedPipeline,

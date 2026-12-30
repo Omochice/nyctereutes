@@ -308,8 +308,11 @@ type RepositorySpec struct {
 	// GitLab's merge_method, from Settings > Merge requests > Merge method:
 	// whether an accepted MR lands as a merge commit, a semi-linear merge or a
 	// fast-forward.
-	MergeMethod            *MergeMethod `yaml:"merge_method,omitempty"`
-	AutomaticRebaseEnabled *bool        `yaml:"automatic_rebase_enabled,omitempty"`
+	MergeMethod                     *MergeMethod `yaml:"merge_method,omitempty"`
+	AutomaticRebaseEnabled          *bool        `yaml:"automatic_rebase_enabled,omitempty"`
+	ResolveOutdatedDiffDiscussions  *bool        `yaml:"resolve_outdated_diff_discussions,omitempty"`
+	PrintingMergeRequestLinkEnabled *bool        `yaml:"printing_merge_request_link_enabled,omitempty"`
+	RemoveSourceBranchAfterMerge    *bool        `yaml:"remove_source_branch_after_merge,omitempty"`
 	// Merge checks from Settings > Merge requests: an accepted MR is gated on a
 	// green pipeline and on resolved threads. allow_merge_on_skipped_pipeline
 	// relaxes the pipeline gate, treating a skipped pipeline as a success.
