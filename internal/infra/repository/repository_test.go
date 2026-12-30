@@ -461,11 +461,14 @@ func exportSpec(t *testing.T, projectJSON string) (string, map[string]any) {
 }
 
 // Each commit/description template must round-trip to its own spec key: one
-// template per case, so a swapped mapping between the three cannot pass. The
+// template per case, so a swapped mapping between them cannot pass. The
 // non-selected templates are explicit null — GitLab's wire format for an
 // unset template — which must be omitted rather than exported as empty.
 func TestFetchRepositoryMapsMergeTemplates(t *testing.T) {
-	templates := []string{"merge_commit_template", "squash_commit_template", "merge_requests_template"}
+	templates := []string{
+		"suggestion_commit_message", "merge_commit_template", "squash_commit_template",
+		"mr_default_title_template", "merge_requests_template",
+	}
 	for _, field := range templates {
 		t.Run(field, func(t *testing.T) {
 			attrs := make([]string, 0, 1+len(templates))
@@ -516,7 +519,10 @@ func TestFetchRepositoryPreservesMultilineTemplate(t *testing.T) {
 // and would hide the CR. One field per case so a field skipped by the
 // normalization cannot pass.
 func TestFetchRepositoryNormalizesCRLFToLF(t *testing.T) {
-	fields := []string{"description", "merge_commit_template", "squash_commit_template", "merge_requests_template"}
+	fields := []string{
+		"description", "suggestion_commit_message", "merge_commit_template", "squash_commit_template",
+		"merge_requests_template",
+	}
 	for _, field := range fields {
 		t.Run(field, func(t *testing.T) {
 			out, spec := exportSpec(t, fmt.Sprintf(`{"visibility":"private","%s":"a\r\nb\rc"}`, field))
@@ -560,6 +566,18 @@ func TestFetchRepositoryMapsMergeMethod(t *testing.T) {
 	}
 }
 
+func TestFetchRepositoryMapsSquashOption(t *testing.T) {
+	out, spec := exportSpec(t, `{"visibility":"private","squash_option":"default_off"}`)
+	if got := spec["squash_option"]; got != "default_off" {
+		t.Errorf("spec.squash_option = %v, want %q\n%s", got, "default_off", out)
+	}
+
+	out, spec = exportSpec(t, `{"visibility":"private"}`)
+	if got, ok := spec["squash_option"]; ok {
+		t.Errorf("spec.squash_option = %v, want the key omitted when the API did not report it\n%s", got, out)
+	}
+}
+
 // A project response without a visibility must omit the key rather than emit
 // `visibility: ""`: the empty string is not a member of the Visibility enum,
 // so emitting it would fail Marshal's round-trip verification and break the
@@ -578,6 +596,8 @@ func TestFetchRepositoryOmitsBooleansWhenAbsent(t *testing.T) {
 	for _, key := range []string{
 		"request_access_enabled", "enforce_auth_checks_on_uploads", "archived",
 		"automatic_rebase_enabled",
+		"resolve_outdated_diff_discussions", "printing_merge_request_link_enabled",
+		"remove_source_branch_after_merge",
 		"only_allow_merge_if_pipeline_succeeds", "allow_merge_on_skipped_pipeline",
 		"only_allow_merge_if_all_discussions_are_resolved",
 	} {

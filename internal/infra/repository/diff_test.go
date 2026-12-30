@@ -320,6 +320,24 @@ func TestDiffReportsMergeMethodChange(t *testing.T) {
 	}
 }
 
+func TestDiffReportsSquashOptionChange(t *testing.T) {
+	always := manifest.SquashOption("always")
+	desired := &manifest.Repository{
+		Metadata: manifest.RepositoryMetadata{Owner: "group", Name: "proj"},
+		Spec:     manifest.RepositorySpec{SquashOption: &always},
+	}
+	current := &CurrentState{rawProject: rawProject{SquashOption: "default_off"}}
+
+	changes := Diff(desired, current)
+
+	if len(changes) != 1 || changes[0].Field != "squash_option" {
+		t.Fatalf("changes = %+v, want one squash_option update", changes)
+	}
+	if changes[0].OldValue != manifest.SquashOption("default_off") || changes[0].NewValue != always {
+		t.Errorf("values = %v → %v, want default_off → always", changes[0].OldValue, changes[0].NewValue)
+	}
+}
+
 func TestDiffReportsTemplateChanges(t *testing.T) {
 	want := "new"
 	live := freeText("old")
@@ -328,6 +346,16 @@ func TestDiffReportsTemplateChanges(t *testing.T) {
 		spec  manifest.RepositorySpec
 		state rawProject
 	}{
+		{
+			name:  "suggestion_commit_message",
+			spec:  manifest.RepositorySpec{SuggestionCommitMessage: &want},
+			state: rawProject{SuggestionCommitMessage: &live},
+		},
+		{
+			name:  "mr_default_title_template",
+			spec:  manifest.RepositorySpec{MRDefaultTitleTemplate: &want},
+			state: rawProject{MRDefaultTitleTemplate: &live},
+		},
 		{
 			name:  "merge_commit_template",
 			spec:  manifest.RepositorySpec{MergeCommitTemplate: &want},

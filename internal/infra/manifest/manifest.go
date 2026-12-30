@@ -115,6 +115,7 @@ const (
 	fieldDescription            = "description"
 	fieldKind                   = "kind"
 	fieldMergeMethod            = "merge_method"
+	fieldMRDefaultTitleTemplate = "mr_default_title_template"
 	fieldName                   = "name"
 	fieldRef                    = "ref"
 )
@@ -258,6 +259,30 @@ func SupportsAutomaticRebase(method MergeMethod) bool {
 	return method == valueRebaseMerge || method == valueFastForward
 }
 
+// Whether GitLab squashes a merge request's commits: "never", "always", or a
+// choice left to each merge request that starts "default_on" or "default_off".
+type SquashOption string
+
+// Rejects values outside the squash-option set at decode time.
+func (option *SquashOption) UnmarshalYAML(data []byte) error {
+	value, err := enumValue(data, "squash option", option.allowedValues())
+	if err != nil {
+		return err
+	}
+	*option = SquashOption(value)
+	return nil
+}
+
+// Reports the squash options to the schema generator, which cannot see through
+// UnmarshalYAML.
+func (option SquashOption) JSONSchema() *jsonschema.Schema {
+	return enumSchema(option.allowedValues())
+}
+
+func (*SquashOption) allowedValues() []string {
+	return []string{"never", "always", "default_on", "default_off"}
+}
+
 // Builds the schema of a manifest enum from its allowed values, so each enum
 // type states its values once, in the method decoding already consults.
 func enumSchema(allowed []string) *jsonschema.Schema {
@@ -308,8 +333,12 @@ type RepositorySpec struct {
 	// GitLab's merge_method, from Settings > Merge requests > Merge method:
 	// whether an accepted MR lands as a merge commit, a semi-linear merge or a
 	// fast-forward.
-	MergeMethod            *MergeMethod `yaml:"merge_method,omitempty"`
-	AutomaticRebaseEnabled *bool        `yaml:"automatic_rebase_enabled,omitempty"`
+	MergeMethod                     *MergeMethod  `yaml:"merge_method,omitempty"`
+	AutomaticRebaseEnabled          *bool         `yaml:"automatic_rebase_enabled,omitempty"`
+	ResolveOutdatedDiffDiscussions  *bool         `yaml:"resolve_outdated_diff_discussions,omitempty"`
+	PrintingMergeRequestLinkEnabled *bool         `yaml:"printing_merge_request_link_enabled,omitempty"`
+	RemoveSourceBranchAfterMerge    *bool         `yaml:"remove_source_branch_after_merge,omitempty"`
+	SquashOption                    *SquashOption `yaml:"squash_option,omitempty"`
 	// Merge checks from Settings > Merge requests: an accepted MR is gated on a
 	// green pipeline and on resolved threads. allow_merge_on_skipped_pipeline
 	// relaxes the pipeline gate, treating a skipped pipeline as a success.
@@ -318,8 +347,10 @@ type RepositorySpec struct {
 	OnlyAllowMergeIfAllDiscussionsAreResolved *bool `yaml:"only_allow_merge_if_all_discussions_are_resolved,omitempty"`
 	// Commit message and MR description templates from Settings > Merge
 	// requests; GitLab reports null for an unset template, hence pointers.
+	SuggestionCommitMessage   *string                    `yaml:"suggestion_commit_message,omitempty"`
 	MergeCommitTemplate       *string                    `yaml:"merge_commit_template,omitempty"`
 	SquashCommitTemplate      *string                    `yaml:"squash_commit_template,omitempty"`
+	MRDefaultTitleTemplate    *string                    `yaml:"mr_default_title_template,omitempty"`
 	MergeRequestsTemplate     *string                    `yaml:"merge_requests_template,omitempty"`
 	Features                  *RepositoryFeatures        `yaml:"features,omitempty"`
 	ContainerExpirationPolicy *ContainerExpirationPolicy `yaml:"container_expiration_policy,omitempty"`

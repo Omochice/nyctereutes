@@ -22,6 +22,10 @@ func TestEnumValuesAcceptAllowedValues(t *testing.T) {
 		{"merge_method_merge", "merge_method: merge"},
 		{"merge_method_rebase_merge", "merge_method: rebase_merge"},
 		{"merge_method_ff", "merge_method: ff"},
+		{"squash_option_never", "squash_option: never"},
+		{"squash_option_always", "squash_option: always"},
+		{"squash_option_default_on", "squash_option: default_on"},
+		{"squash_option_default_off", "squash_option: default_off"},
 		{"branch_access_level_no_one", "protected_branches:\n  - name: main\n    push_access_level: no_one"},
 		{"branch_access_level_developer", "protected_branches:\n  - name: main\n    push_access_level: developer"},
 		{"branch_access_level_maintainer", "protected_branches:\n  - name: main\n    push_access_level: maintainer"},
@@ -47,6 +51,7 @@ func TestEnumValuesRejectUnknownValues(t *testing.T) {
 		{"public_access_level_rejects_unknown", "features:\n  pages: open", "disabled, private, enabled, public"},
 		{"visibility_rejects_unknown", "visibility: hidden", "private, internal, public"},
 		{"merge_method_rejects_unknown", "merge_method: squash", "merge, rebase_merge, ff"},
+		{"squash_option_rejects_unknown", "squash_option: encourage", "never, always, default_on, default_off"},
 		{
 			"branch_access_level_rejects_unknown",
 			"protected_branches:\n  - name: main\n    push_access_level: owner",

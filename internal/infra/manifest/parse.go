@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"strings"
 
 	goyaml "github.com/goccy/go-yaml"
 	"github.com/goccy/go-yaml/parser"
@@ -175,6 +176,7 @@ func parseDocument(frag documentFragment) (*Repository, error) {
 // The checks the schema types cannot express themselves.
 // Metadata must address a GitLab project and the catalog needs a description.
 // Automatic rebase needs a merge method it applies to.
+// The default title template must fit on one line.
 // A container expiration policy may hold only the keys its enabled value allows.
 // The child resources must be individually valid and distinctly identified.
 func (repo *Repository) validate() error {
@@ -193,7 +195,7 @@ func (repo *Repository) validate() error {
 			return fmt.Errorf("%w: spec.description is required when spec.ci_catalog is true", errRequiredField)
 		}
 	}
-	if err := validateAutomaticRebase(&repo.Spec); err != nil {
+	if err := validateMergeSettings(&repo.Spec); err != nil {
 		return err
 	}
 	if err := repo.Spec.ContainerExpirationPolicy.validate(); err != nil {
@@ -203,6 +205,13 @@ func (repo *Repository) validate() error {
 		return err
 	}
 	return validateProtectedBranches(repo.Spec.ProtectedBranches)
+}
+
+func validateMergeSettings(spec *RepositorySpec) error {
+	if err := validateAutomaticRebase(spec); err != nil {
+		return err
+	}
+	return validateDefaultTitleTemplate(spec.MRDefaultTitleTemplate)
 }
 
 func validateAutomaticRebase(spec *RepositorySpec) error {
@@ -219,6 +228,14 @@ func validateAutomaticRebase(spec *RepositorySpec) error {
 	return nil
 }
 
+func validateDefaultTitleTemplate(template *string) error {
+	if template == nil || !strings.ContainsAny(*template, "\r\n") {
+		return nil
+	}
+	return fmt.Errorf("%w: spec.%s must be a single line without a trailing line break",
+		errInvalidValue, fieldMRDefaultTitleTemplate)
+}
+
 // Pins the document header in the generated schema to the single version and
 // kind parseDocument accepts, so an editor reports a foreign document the way
 // the parser does.
@@ -232,6 +249,7 @@ func (Repository) JSONSchemaExtend(schema *jsonschema.Schema) {
 // reaches GitLab. It sits on the spec rather than on the document because the
 // rule only refers to sibling fields of the spec.
 func (RepositorySpec) JSONSchemaExtend(schema *jsonschema.Schema) {
+	schema.Properties.Value(fieldMRDefaultTitleTemplate).Pattern = `^[^\r\n]*$`
 	schema.DependentRequired = map[string][]string{fieldAutomaticRebaseEnabled: {fieldMergeMethod}}
 	schema.AllOf = []*jsonschema.Schema{
 		whenFieldIs(fieldCICatalog, true, &jsonschema.Schema{Required: []string{fieldDescription}}),

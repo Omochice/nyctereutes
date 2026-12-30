@@ -153,19 +153,25 @@ type rawProject struct {
 	// Empty when the repository has no commits yet: GitLab reports null.
 	DefaultBranch reported `json:"default_branch"`
 	// GitLab always reports a merge_method: "merge", "rebase_merge" or "ff".
-	MergeMethod reported `json:"merge_method"`
+	MergeMethod  reported `json:"merge_method"`
+	SquashOption reported `json:"squash_option"`
 	// Pointer booleans and templates keep "not reported" (JSON absence or
 	// null) apart from an intentional false or empty string.
-	Archived                   *bool `json:"archived"`
-	RequestAccessEnabled       *bool `json:"request_access_enabled"`
-	EnforceAuthChecksOnUploads *bool `json:"enforce_auth_checks_on_uploads"`
-	AutomaticRebaseEnabled     *bool `json:"automatic_rebase_enabled"`
+	Archived                        *bool `json:"archived"`
+	RequestAccessEnabled            *bool `json:"request_access_enabled"`
+	EnforceAuthChecksOnUploads      *bool `json:"enforce_auth_checks_on_uploads"`
+	AutomaticRebaseEnabled          *bool `json:"automatic_rebase_enabled"`
+	ResolveOutdatedDiffDiscussions  *bool `json:"resolve_outdated_diff_discussions"`
+	PrintingMergeRequestLinkEnabled *bool `json:"printing_merge_request_link_enabled"`
+	RemoveSourceBranchAfterMerge    *bool `json:"remove_source_branch_after_merge"`
 	// Merge checks; the gates on a green pipeline and on resolved threads.
 	OnlyAllowMergeIfPipelineSucceeds          *bool     `json:"only_allow_merge_if_pipeline_succeeds"`
 	AllowMergeOnSkippedPipeline               *bool     `json:"allow_merge_on_skipped_pipeline"`
 	OnlyAllowMergeIfAllDiscussionsAreResolved *bool     `json:"only_allow_merge_if_all_discussions_are_resolved"`
+	SuggestionCommitMessage                   *freeText `json:"suggestion_commit_message"`
 	MergeCommitTemplate                       *freeText `json:"merge_commit_template"`
 	SquashCommitTemplate                      *freeText `json:"squash_commit_template"`
+	MRDefaultTitleTemplate                    *freeText `json:"mr_default_title_template"`
 	MergeRequestsTemplate                     *freeText `json:"merge_requests_template"`
 	// Per-feature access levels, in GitLab settings-UI display order.
 	IssuesAccessLevel                reported `json:"issues_access_level"`
@@ -224,11 +230,17 @@ func ToManifest(state *CurrentState) *manifest.Repository {
 			DefaultBranch:                    optional[string](state.DefaultBranch),
 			MergeMethod:                      optional[manifest.MergeMethod](state.MergeMethod),
 			AutomaticRebaseEnabled:           exportedAutomaticRebase(state),
+			ResolveOutdatedDiffDiscussions:   state.ResolveOutdatedDiffDiscussions,
+			PrintingMergeRequestLinkEnabled:  state.PrintingMergeRequestLinkEnabled,
+			RemoveSourceBranchAfterMerge:     state.RemoveSourceBranchAfterMerge,
+			SquashOption:                     optional[manifest.SquashOption](state.SquashOption),
 			OnlyAllowMergeIfPipelineSucceeds: state.OnlyAllowMergeIfPipelineSucceeds,
 			AllowMergeOnSkippedPipeline:      state.AllowMergeOnSkippedPipeline,
 			OnlyAllowMergeIfAllDiscussionsAreResolved: state.OnlyAllowMergeIfAllDiscussionsAreResolved,
+			SuggestionCommitMessage:                   (*string)(state.SuggestionCommitMessage),
 			MergeCommitTemplate:                       (*string)(state.MergeCommitTemplate),
 			SquashCommitTemplate:                      (*string)(state.SquashCommitTemplate),
+			MRDefaultTitleTemplate:                    (*string)(state.MRDefaultTitleTemplate),
 			MergeRequestsTemplate:                     (*string)(state.MergeRequestsTemplate),
 			Features:                                  toFeatures(state),
 			ContainerExpirationPolicy:                 toManifestExpirationPolicy(state.ContainerExpirationPolicy),
