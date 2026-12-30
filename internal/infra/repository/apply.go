@@ -58,7 +58,7 @@ var errCreateUnsupported = errors.New("creating a project is not supported yet")
 func (a *Applier) applyChange(ctx context.Context, change Change) error {
 	// Taken first: a child resource is created through its own endpoint while a project cannot be created at all.
 	// The scalar PUT below would send a child resource's attributes to the project.
-	if write := a.childResourceWriter(change.Field); write != nil {
+	if write := a.typedChangeWriter(change.Field); write != nil {
 		return write(ctx, change)
 	}
 	if change.Type == ChangeCreate {
@@ -88,15 +88,23 @@ func (a *Applier) applyChange(ctx context.Context, change Change) error {
 	}
 }
 
-func (a *Applier) childResourceWriter(field string) func(context.Context, Change) error {
+func (a *Applier) typedChangeWriter(field string) func(context.Context, Change) error {
 	switch field {
 	case fieldPipelineSchedules:
 		return a.applySchedule
 	case fieldProtectedBranches:
 		return a.applyProtectedBranch
+	case fieldContainerExpirationPolicy:
+		return a.applyExpirationPolicy
 	default:
 		return nil
 	}
+}
+
+func (a *Applier) applyExpirationPolicy(ctx context.Context, change Change) error {
+	return a.putJSON(ctx, change.Name, fieldContainerExpirationPolicy, map[string]any{
+		"container_expiration_policy_attributes": change.ExpirationPolicy.body(),
+	})
 }
 
 const (
@@ -242,9 +250,13 @@ func (a *Applier) applyTopics(ctx context.Context, project string, topics []stri
 	if topics == nil {
 		topics = []string{}
 	}
-	body, err := json.Marshal(map[string]any{fieldTopics: topics})
+	return a.putJSON(ctx, project, fieldTopics, map[string]any{fieldTopics: topics})
+}
+
+func (a *Applier) putJSON(ctx context.Context, project, planField string, settings map[string]any) error {
+	body, err := json.Marshal(settings)
 	if err != nil {
-		return fmt.Errorf("marshal topics: %w", err)
+		return fmt.Errorf("marshal %s: %w", planField, err)
 	}
 	_, err = a.writer.RunWithStdin(
 		ctx, body,
@@ -253,5 +265,5 @@ func (a *Applier) applyTopics(ctx context.Context, project string, topics []stri
 		"--header", "Content-Type: application/json",
 		"--input", "-",
 	)
-	return wrapWrite(err, project, fieldTopics)
+	return wrapWrite(err, project, planField)
 }

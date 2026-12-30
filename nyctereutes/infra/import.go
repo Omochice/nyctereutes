@@ -18,6 +18,7 @@ var (
 	errSomeImportsFailed   = errors.New("some projects could not be imported")
 	errSomeSchedulesUnread = errors.New("some projects were exported without their pipeline schedules")
 	errSomeBranchesUnread  = errors.New("some projects were exported without their protected branches")
+	errSomePoliciesLeftOut = errors.New("some projects were exported without their container expiration policy")
 )
 
 const currentProjectTarget = ":fullpath"
@@ -42,7 +43,7 @@ func (c *importCommand) Execute(args []string) error {
 	ctx := context.Background()
 	client := repository.NewClient(c.runner)
 
-	emitted, undescribedSchedules, undescribedBranches := 0, 0, 0
+	emitted, undescribedSchedules, undescribedBranches, undescribedPolicies := 0, 0, 0, 0
 	for _, target := range args {
 		data, unread := c.document(ctx, client, target)
 		if unread.schedules {
@@ -50,6 +51,9 @@ func (c *importCommand) Execute(args []string) error {
 		}
 		if unread.protectedBranches {
 			undescribedBranches++
+		}
+		if unread.expirationPolicy {
+			undescribedPolicies++
 		}
 		if data == nil {
 			continue
@@ -66,21 +70,23 @@ func (c *importCommand) Execute(args []string) error {
 	// A run can fall short both ways at once, and each names a different thing
 	// for the reader to go and look at, so neither may mask the other. Joining
 	// also keeps both answerable through errors.Is.
-	var failed, partial, partialBranches error
-	// Every target that did not emit a document failed one of the checks above.
-	if emitted < len(args) {
-		failed = fmt.Errorf("%w: %d of %d", errSomeImportsFailed, len(args)-emitted, len(args))
+	return errors.Join(
+		// Every target that did not emit a document failed one of the checks above.
+		shortfall(errSomeImportsFailed, len(args)-emitted, len(args)),
+		// A document that leaves the schedules undescribed is correct but partial,
+		// and a caller redirecting stdout to a file would otherwise see nothing
+		// wrong with it.
+		shortfall(errSomeSchedulesUnread, undescribedSchedules, len(args)),
+		shortfall(errSomeBranchesUnread, undescribedBranches, len(args)),
+		shortfall(errSomePoliciesLeftOut, undescribedPolicies, len(args)),
+	)
+}
+
+func shortfall(reason error, count, total int) error {
+	if count == 0 {
+		return nil
 	}
-	// A document that leaves the schedules undescribed is correct but partial,
-	// and a caller redirecting stdout to a file would otherwise see nothing
-	// wrong with it.
-	if undescribedSchedules > 0 {
-		partial = fmt.Errorf("%w: %d of %d", errSomeSchedulesUnread, undescribedSchedules, len(args))
-	}
-	if undescribedBranches > 0 {
-		partialBranches = fmt.Errorf("%w: %d of %d", errSomeBranchesUnread, undescribedBranches, len(args))
-	}
-	return errors.Join(failed, partial, partialBranches)
+	return fmt.Errorf("%w: %d of %d", reason, count, total)
 }
 
 // The child resources a target was exported without.
@@ -89,6 +95,7 @@ func (c *importCommand) Execute(args []string) error {
 type unreadResources struct {
 	schedules         bool
 	protectedBranches bool
+	expirationPolicy  bool
 }
 
 // Builds one target's manifest document, or nil when it cannot be described.
@@ -129,6 +136,11 @@ func (c *importCommand) document(
 		unread.protectedBranches = true
 	} else {
 		state.ProtectedBranches = branches
+	}
+	if state.ExpirationPolicyLacksNameRegex() {
+		c.reportf("container_expiration_policy of %s is enabled without a name_regex, which no manifest can declare\n",
+			project.FullPath())
+		unread.expirationPolicy = true
 	}
 	data, err = manifest.Marshal(repository.ToManifest(state))
 	if err != nil {

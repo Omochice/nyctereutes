@@ -175,6 +175,7 @@ func parseDocument(frag documentFragment) (*Repository, error) {
 // The checks the schema types cannot express themselves.
 // Metadata must address a GitLab project and the catalog needs a description.
 // Automatic rebase needs a merge method it applies to.
+// A container expiration policy may hold only the keys its enabled value allows.
 // The child resources must be individually valid and distinctly identified.
 func (repo *Repository) validate() error {
 	if repo.Metadata.Name == "" {
@@ -193,6 +194,9 @@ func (repo *Repository) validate() error {
 		}
 	}
 	if err := validateAutomaticRebase(&repo.Spec); err != nil {
+		return err
+	}
+	if err := repo.Spec.ContainerExpirationPolicy.validate(); err != nil {
 		return err
 	}
 	if err := validateSchedules(repo.Spec.PipelineSchedules); err != nil {
