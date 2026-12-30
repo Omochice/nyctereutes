@@ -560,6 +560,18 @@ func TestFetchRepositoryMapsMergeMethod(t *testing.T) {
 	}
 }
 
+func TestFetchRepositoryMapsSquashOption(t *testing.T) {
+	out, spec := exportSpec(t, `{"visibility":"private","squash_option":"default_off"}`)
+	if got := spec["squash_option"]; got != "default_off" {
+		t.Errorf("spec.squash_option = %v, want %q\n%s", got, "default_off", out)
+	}
+
+	out, spec = exportSpec(t, `{"visibility":"private"}`)
+	if got, ok := spec["squash_option"]; ok {
+		t.Errorf("spec.squash_option = %v, want the key omitted when the API did not report it\n%s", got, out)
+	}
+}
+
 // A project response without a visibility must omit the key rather than emit
 // `visibility: ""`: the empty string is not a member of the Visibility enum,
 // so emitting it would fail Marshal's round-trip verification and break the
