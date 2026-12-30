@@ -44,9 +44,11 @@ const (
 	fieldAllowMergeOnSkippedPipeline               = "allow_merge_on_skipped_pipeline"
 	fieldOnlyAllowMergeIfAllDiscussionsAreResolved = "only_allow_merge_if_all_discussions_are_resolved"
 
-	fieldMergeCommitTemplate   = "merge_commit_template"
-	fieldSquashCommitTemplate  = "squash_commit_template"
-	fieldMergeRequestsTemplate = "merge_requests_template"
+	fieldSuggestionCommitMessage = "suggestion_commit_message"
+	fieldMergeCommitTemplate     = "merge_commit_template"
+	fieldSquashCommitTemplate    = "squash_commit_template"
+	fieldMRDefaultTitleTemplate  = "mr_default_title_template"
+	fieldMergeRequestsTemplate   = "merge_requests_template"
 )
 
 // One planned difference between a declared manifest and the live project: a
@@ -222,10 +224,14 @@ func diffMergeSettings(changes *[]Change, name string, spec *manifest.Repository
 		spec.AllowMergeOnSkippedPipeline, boolValue(current.AllowMergeOnSkippedPipeline))
 	appendChanged(changes, name, fieldOnlyAllowMergeIfAllDiscussionsAreResolved,
 		spec.OnlyAllowMergeIfAllDiscussionsAreResolved, boolValue(current.OnlyAllowMergeIfAllDiscussionsAreResolved))
+	appendChanged(changes, name, fieldSuggestionCommitMessage,
+		spec.SuggestionCommitMessage, textValue(current.SuggestionCommitMessage))
 	appendChanged(changes, name, fieldMergeCommitTemplate,
 		spec.MergeCommitTemplate, textValue(current.MergeCommitTemplate))
 	appendChanged(changes, name, fieldSquashCommitTemplate,
 		spec.SquashCommitTemplate, textValue(current.SquashCommitTemplate))
+	appendChanged(changes, name, fieldMRDefaultTitleTemplate,
+		spec.MRDefaultTitleTemplate, textValue(current.MRDefaultTitleTemplate))
 	appendChanged(changes, name, fieldMergeRequestsTemplate,
 		spec.MergeRequestsTemplate, textValue(current.MergeRequestsTemplate))
 }

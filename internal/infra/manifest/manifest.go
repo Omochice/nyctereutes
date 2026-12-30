@@ -115,6 +115,7 @@ const (
 	fieldDescription            = "description"
 	fieldKind                   = "kind"
 	fieldMergeMethod            = "merge_method"
+	fieldMRDefaultTitleTemplate = "mr_default_title_template"
 	fieldName                   = "name"
 	fieldRef                    = "ref"
 )
@@ -346,8 +347,10 @@ type RepositorySpec struct {
 	OnlyAllowMergeIfAllDiscussionsAreResolved *bool `yaml:"only_allow_merge_if_all_discussions_are_resolved,omitempty"`
 	// Commit message and MR description templates from Settings > Merge
 	// requests; GitLab reports null for an unset template, hence pointers.
+	SuggestionCommitMessage   *string                    `yaml:"suggestion_commit_message,omitempty"`
 	MergeCommitTemplate       *string                    `yaml:"merge_commit_template,omitempty"`
 	SquashCommitTemplate      *string                    `yaml:"squash_commit_template,omitempty"`
+	MRDefaultTitleTemplate    *string                    `yaml:"mr_default_title_template,omitempty"`
 	MergeRequestsTemplate     *string                    `yaml:"merge_requests_template,omitempty"`
 	Features                  *RepositoryFeatures        `yaml:"features,omitempty"`
 	ContainerExpirationPolicy *ContainerExpirationPolicy `yaml:"container_expiration_policy,omitempty"`

@@ -168,8 +168,10 @@ type rawProject struct {
 	OnlyAllowMergeIfPipelineSucceeds          *bool     `json:"only_allow_merge_if_pipeline_succeeds"`
 	AllowMergeOnSkippedPipeline               *bool     `json:"allow_merge_on_skipped_pipeline"`
 	OnlyAllowMergeIfAllDiscussionsAreResolved *bool     `json:"only_allow_merge_if_all_discussions_are_resolved"`
+	SuggestionCommitMessage                   *freeText `json:"suggestion_commit_message"`
 	MergeCommitTemplate                       *freeText `json:"merge_commit_template"`
 	SquashCommitTemplate                      *freeText `json:"squash_commit_template"`
+	MRDefaultTitleTemplate                    *freeText `json:"mr_default_title_template"`
 	MergeRequestsTemplate                     *freeText `json:"merge_requests_template"`
 	// Per-feature access levels, in GitLab settings-UI display order.
 	IssuesAccessLevel                reported `json:"issues_access_level"`
@@ -235,8 +237,10 @@ func ToManifest(state *CurrentState) *manifest.Repository {
 			OnlyAllowMergeIfPipelineSucceeds: state.OnlyAllowMergeIfPipelineSucceeds,
 			AllowMergeOnSkippedPipeline:      state.AllowMergeOnSkippedPipeline,
 			OnlyAllowMergeIfAllDiscussionsAreResolved: state.OnlyAllowMergeIfAllDiscussionsAreResolved,
+			SuggestionCommitMessage:                   (*string)(state.SuggestionCommitMessage),
 			MergeCommitTemplate:                       (*string)(state.MergeCommitTemplate),
 			SquashCommitTemplate:                      (*string)(state.SquashCommitTemplate),
+			MRDefaultTitleTemplate:                    (*string)(state.MRDefaultTitleTemplate),
 			MergeRequestsTemplate:                     (*string)(state.MergeRequestsTemplate),
 			Features:                                  toFeatures(state),
 			ContainerExpirationPolicy:                 toManifestExpirationPolicy(state.ContainerExpirationPolicy),

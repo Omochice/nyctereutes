@@ -426,11 +426,18 @@
         "only_allow_merge_if_all_discussions_are_resolved": {
           "type": "boolean"
         },
+        "suggestion_commit_message": {
+          "type": "string"
+        },
         "merge_commit_template": {
           "type": "string"
         },
         "squash_commit_template": {
           "type": "string"
+        },
+        "mr_default_title_template": {
+          "type": "string",
+          "pattern": "^[^\\r\\n]*$"
         },
         "merge_requests_template": {
           "type": "string"
