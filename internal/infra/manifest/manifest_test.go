@@ -33,28 +33,7 @@ func fullRepository() *Repository {
 			MergeCommitTemplate:                       new("%{title}"),
 			SquashCommitTemplate:                      new("%{title}"),
 			MergeRequestsTemplate:                     new("%{title}"),
-			Features: &RepositoryFeatures{
-				Issues:                new(levelEnabled),
-				Repository:            new(levelEnabled),
-				MergeRequests:         new(levelEnabled),
-				Forking:               new(levelEnabled),
-				CICD:                  new(levelEnabled),
-				ContainerRegistry:     new(levelEnabled),
-				Analytics:             new(levelEnabled),
-				Requirements:          new(levelEnabled),
-				SecurityAndCompliance: new(levelEnabled),
-				Wiki:                  new(levelEnabled),
-				Snippets:              new(levelEnabled),
-				PackageRegistry:       new(PublicAccessLevel(levelEnabled)),
-				ModelExperiments:      new(levelEnabled),
-				ModelRegistry:         new(levelEnabled),
-				Pages:                 new(PublicAccessLevel(levelEnabled)),
-				Monitor:               new(levelEnabled),
-				Environments:          new(levelEnabled),
-				FeatureFlags:          new(levelEnabled),
-				Infrastructure:        new(levelEnabled),
-				Releases:              new(levelEnabled),
-			},
+			Features:                                  fullFeatures(),
 			PipelineSchedules: []PipelineSchedule{{
 				Description:  "nightly",
 				Ref:          "refs/heads/main",
@@ -68,6 +47,31 @@ func fullRepository() *Repository {
 				MergeAccessLevel: "maintainer",
 			}},
 		},
+	}
+}
+
+func fullFeatures() *RepositoryFeatures {
+	return &RepositoryFeatures{
+		Issues:                new(levelEnabled),
+		Repository:            new(levelEnabled),
+		MergeRequests:         new(levelEnabled),
+		Forking:               new(levelEnabled),
+		CICD:                  new(levelEnabled),
+		ContainerRegistry:     new(levelEnabled),
+		Analytics:             new(levelEnabled),
+		Requirements:          new(levelEnabled),
+		SecurityAndCompliance: new(levelEnabled),
+		Wiki:                  new(levelEnabled),
+		Snippets:              new(levelEnabled),
+		PackageRegistry:       new(PublicAccessLevel(levelEnabled)),
+		ModelExperiments:      new(levelEnabled),
+		ModelRegistry:         new(levelEnabled),
+		Pages:                 new(PublicAccessLevel(levelEnabled)),
+		Monitor:               new(levelEnabled),
+		Environments:          new(levelEnabled),
+		FeatureFlags:          new(levelEnabled),
+		Infrastructure:        new(levelEnabled),
+		Releases:              new(levelEnabled),
 	}
 }
 

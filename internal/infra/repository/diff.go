@@ -169,21 +169,7 @@ func Diff(desired *manifest.Repository, current *CurrentState) []Change {
 	appendChanged(&changes, name, fieldEnforceAuthChecksOnUploads,
 		spec.EnforceAuthChecksOnUploads, boolValue(current.EnforceAuthChecksOnUploads))
 	appendChanged(&changes, name, fieldDefaultBranch, spec.DefaultBranch, string(current.DefaultBranch))
-	appendChanged(&changes, name, fieldMergeMethod, spec.MergeMethod, manifest.MergeMethod(current.MergeMethod))
-	appendChanged(&changes, name, fieldAutomaticRebaseEnabled,
-		spec.AutomaticRebaseEnabled, boolValue(current.AutomaticRebaseEnabled))
-	appendChanged(&changes, name, fieldOnlyAllowMergeIfPipelineSucceeds,
-		spec.OnlyAllowMergeIfPipelineSucceeds, boolValue(current.OnlyAllowMergeIfPipelineSucceeds))
-	appendChanged(&changes, name, fieldAllowMergeOnSkippedPipeline,
-		spec.AllowMergeOnSkippedPipeline, boolValue(current.AllowMergeOnSkippedPipeline))
-	appendChanged(&changes, name, fieldOnlyAllowMergeIfAllDiscussionsAreResolved,
-		spec.OnlyAllowMergeIfAllDiscussionsAreResolved, boolValue(current.OnlyAllowMergeIfAllDiscussionsAreResolved))
-	appendChanged(&changes, name, fieldMergeCommitTemplate,
-		spec.MergeCommitTemplate, textValue(current.MergeCommitTemplate))
-	appendChanged(&changes, name, fieldSquashCommitTemplate,
-		spec.SquashCommitTemplate, textValue(current.SquashCommitTemplate))
-	appendChanged(&changes, name, fieldMergeRequestsTemplate,
-		spec.MergeRequestsTemplate, textValue(current.MergeRequestsTemplate))
+	diffMergeSettings(&changes, name, &spec, current)
 	// A nil topics list is omitted and left as-is the way a nil pointer is for
 	// the scalar fields; an explicit empty list clears the topics. Order
 	// carries no meaning.
@@ -211,6 +197,25 @@ func Diff(desired *manifest.Repository, current *CurrentState) []Change {
 	}
 
 	return changes
+}
+
+// Records drift for the settings of the project's merge requests settings page.
+func diffMergeSettings(changes *[]Change, name string, spec *manifest.RepositorySpec, current *CurrentState) {
+	appendChanged(changes, name, fieldMergeMethod, spec.MergeMethod, manifest.MergeMethod(current.MergeMethod))
+	appendChanged(changes, name, fieldAutomaticRebaseEnabled,
+		spec.AutomaticRebaseEnabled, boolValue(current.AutomaticRebaseEnabled))
+	appendChanged(changes, name, fieldOnlyAllowMergeIfPipelineSucceeds,
+		spec.OnlyAllowMergeIfPipelineSucceeds, boolValue(current.OnlyAllowMergeIfPipelineSucceeds))
+	appendChanged(changes, name, fieldAllowMergeOnSkippedPipeline,
+		spec.AllowMergeOnSkippedPipeline, boolValue(current.AllowMergeOnSkippedPipeline))
+	appendChanged(changes, name, fieldOnlyAllowMergeIfAllDiscussionsAreResolved,
+		spec.OnlyAllowMergeIfAllDiscussionsAreResolved, boolValue(current.OnlyAllowMergeIfAllDiscussionsAreResolved))
+	appendChanged(changes, name, fieldMergeCommitTemplate,
+		spec.MergeCommitTemplate, textValue(current.MergeCommitTemplate))
+	appendChanged(changes, name, fieldSquashCommitTemplate,
+		spec.SquashCommitTemplate, textValue(current.SquashCommitTemplate))
+	appendChanged(changes, name, fieldMergeRequestsTemplate,
+		spec.MergeRequestsTemplate, textValue(current.MergeRequestsTemplate))
 }
 
 // Records drift for each declared per-feature access level, under a
